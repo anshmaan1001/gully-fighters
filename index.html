@@ -1,13 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Gully Fighters</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080d18;color:#fff;font-family:system-ui,Arial;overflow:hidden}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}.hud{position:fixed;z-index:2;top:12px;left:3%;right:3%;display:flex;gap:12px;align-items:center}.side{flex:1}.name{font-weight:800;font-size:13px;margin-bottom:5px}.bar{height:15px;background:#30394a;border:2px solid #cbd5e1;border-radius:10px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .15s}.enemy .fill{background:linear-gradient(90deg,#f97316,#ef4444)}#timer{font-size:25px;font-weight:900;background:#111827dd;padding:6px 13px;border-radius:12px}.topbtn{position:fixed;z-index:3;top:75px;right:14px;background:#1e293b;color:white;border:1px solid #64748b;border-radius:10px;padding:8px 12px}#message{position:fixed;z-index:3;top:35%;width:100%;text-align:center;font-size:clamp(24px,6vw,48px);font-weight:1000;text-shadow:0 4px 14px #000;pointer-events:none}.controls{position:fixed;z-index:4;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}.pad,.attacks{display:flex;gap:9px;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,48px)}button{color:white;background:#17243a;border:1px solid #64748b;border-radius:13px;font-weight:800;font-size:17px;touch-action:none;box-shadow:0 4px 0 #050914}.pad button{font-size:22px}.attacks{flex-wrap:wrap;justify-content:flex-end;max-width:52%}.attacks button{width:62px;height:55px;background:linear-gradient(#b45309,#7c2d12);font-size:12px}.attacks button:last-child{background:linear-gradient(#2563eb,#1e3a8a)}#start{position:fixed;z-index:5;inset:0;background:#050914dd;display:grid;place-items:center;text-align:center;padding:24px}#start .panel{max-width:420px;background:#111c30;border:1px solid #475569;border-radius:22px;padding:25px}#start h1{font-size:36px;margin:0;color:#fbbf24}#start button{padding:14px 25px;background:#b45309;margin:8px}small{color:#cbd5e1}@media(min-width:800px){.controls{padding:0 5%;bottom:25px}.pad{transform:scale(1.15);transform-origin:bottom left}.attacks button{width:75px;height:64px}}
+
+/* Phone landscape layout */
+#rotateNotice{display:none;position:fixed;z-index:20;inset:0;background:radial-gradient(circle at center,#263852,#050914 75%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px}
+#rotateNotice .noticeCard{max-width:330px}
+#rotateNotice .phone{font-size:58px;display:block;animation:turnPhone 1.8s ease-in-out infinite}
+@keyframes turnPhone{0%,20%{transform:rotate(0)}70%,100%{transform:rotate(90deg)}}
+@media screen and (orientation:portrait) and (max-width:900px){
+  #rotateNotice{display:flex}
+  #game,.hud,.controls,.topbtn,#message,#start{visibility:hidden}
+}
+@media screen and (orientation:landscape) and (max-width:900px){
+  .hud{top:max(7px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));gap:7px}
+  .name{font-size:clamp(9px,2.2vw,13px);margin-bottom:3px}
+  .bar{height:clamp(10px,2.7vh,16px)}
+  #timer{font-size:clamp(17px,4vw,27px);padding:3px 10px}
+  .topbtn{top:max(48px,calc(env(safe-area-inset-top) + 38px));right:max(8px,env(safe-area-inset-right));font-size:11px;padding:5px 8px}
+  .controls{bottom:max(9px,env(safe-area-inset-bottom));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .pad{grid-template-columns:repeat(3,clamp(38px,8vw,56px));grid-template-rows:repeat(2,clamp(34px,7.5vh,49px));gap:4px}
+  .pad button{font-size:clamp(15px,3vw,22px);border-radius:50%;background:#17243acc}
+  .attacks{gap:clamp(5px,1.2vw,10px);max-width:52%}
+  .attacks button{width:clamp(48px,9vw,68px);height:clamp(44px,10vh,60px);font-size:clamp(9px,1.8vw,12px);border-radius:50%;background:#17243acc}
+}
 </style>
 </head>
-<body><div id="game"></div>
+<body><div id="rotateNotice"><div class="noticeCard"><span class="phone">📱</span><h2>Rotate your phone</h2><p>Gully Fighters is designed to play in landscape mode. Turn your phone sideways to enter the arena.</p></div></div><div id="game"></div>
 <div class="hud"><div class="side"><div class="name">PLAYER 1 · ROHAN</div><div class="bar"><div class="fill" id="hp1"></div></div></div><div id="timer">60</div><div class="side enemy"><div class="name" style="text-align:right">CPU · VIKRAM</div><div class="bar"><div class="fill" id="hp2"></div></div></div></div>
 <button class="topbtn" id="pause">Ⅱ PAUSE</button><div id="message">GULLY FIGHTERS</div>
 <div class="controls"><div class="pad"><span></span><button data-key="up">⬆</button><span></span><button data-key="left">⬅</button><button data-key="down">⬇</button><button data-key="right">➡</button></div><div class="attacks"><button data-key="punch">PUNCH</button><button data-key="kick">KICK</button><button data-key="block">BLOCK</button><button data-key="jump">JUMP</button></div></div>
@@ -28,9 +50,10 @@ let running=false,paused=false,time=60,last=0,keys={};const msg=document.querySe
 function hit(a,b,power){if(a.attack>0&&Math.abs(a.g.position.x-b.g.position.x)<1.8&&Math.abs(a.g.position.y-b.g.position.y)<1.3){a.attack=0;if(!b.block){b.hp=Math.max(0,b.hp-power);b.hit=.22;b.vx=a.face*3.8;b.vy=.7;}}}
 function action(k){if(!running||paused)return;if(k==='left')p1.vx=-5;if(k==='right')p1.vx=5;if(k==='jump'&&p1.g.position.y<.03)p1.vy=7;if(k==='block')p1.block=true;if(k==='punch'||k==='kick'){p1.attack=.25;hit(p1,p2,k==='kick'?13:8)}}
 function release(k){if(k==='left'||k==='right')p1.vx=0;if(k==='block')p1.block=false}
-document.querySelectorAll('[data-key]').forEach(el=>{const k=el.dataset.key;el.addEventListener('pointerdown',e=>{e.preventDefault();action(k)});el.addEventListener('pointerup',()=>release(k));el.addEventListener('pointerleave',()=>release(k));});
+document.querySelectorAll('[data-key]').forEach(el=>{const k=el.dataset.key;el.addEventListener('pointerdown',e=>{e.preventDefault();action(k)});el.addEventListener('pointerup',()=>release(k));el.addEventListener('pointerleave',()=>release(k));el.addEventListener('pointercancel',()=>release(k));});
 addEventListener('keydown',e=>{if(keys[e.key.toLowerCase()])return;keys[e.key.toLowerCase()]=true;const m={a:'left',d:'right',w:'jump',j:'punch',k:'kick',l:'block'};if(m[e.key.toLowerCase()])action(m[e.key.toLowerCase()])});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;const m={a:'left',d:'right',l:'block'};if(m[e.key.toLowerCase()])release(m[e.key.toLowerCase()])});
-function reset(){p1.hp=p2.hp=100;p1.g.position.set(-3,0,0);p2.g.position.set(3,0,0);p1.vx=p2.vx=p1.vy=p2.vy=0;time=60;paused=false;running=true;msg.textContent='FIGHT!';setTimeout(()=>{if(running)msg.textContent=''},900);document.querySelector('#start').style.display='none';}
+async function enterLandscape(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}}
+function reset(){enterLandscape();p1.hp=p2.hp=100;p1.g.position.set(-3,0,0);p2.g.position.set(3,0,0);p1.vx=p2.vx=p1.vy=p2.vy=0;time=60;paused=false;running=true;msg.textContent='FIGHT!';setTimeout(()=>{if(running)msg.textContent=''},900);document.querySelector('#start').style.display='none';}
 document.querySelector('#play').onclick=reset;document.querySelector('#reset').onclick=reset;document.querySelector('#pause').onclick=()=>{paused=!paused;msg.textContent=paused?'PAUSED':''};
 function updateFighter(f,dt){f.g.position.x+=f.vx*dt;f.g.position.x=THREE.MathUtils.clamp(f.g.position.x,-7.8,7.8);f.g.position.y+=f.vy*dt;if(f.g.position.y>0){f.vy-=19*dt}else{f.g.position.y=0;f.vy=0}f.vx*=Math.pow(.02,dt);if(f.attack>0)f.attack-=dt;if(f.hit>0)f.hit-=dt;f.g.rotation.z=f.hit>0?-.15*f.face:0;f.g.rotation.y=f.face===1?0:Math.PI;f.limbs.forEach((l,i)=>{l.rotation.x=f.attack>0&&i<2?-.9:0});}
 function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000||0,.04);last=now;if(running&&!paused){updateFighter(p1,dt);updateFighter(p2,dt);const dist=p1.g.position.x-p2.g.position.x;p1.face=dist<0?1:-1;p2.face=-p1.face;
